@@ -1,20 +1,27 @@
-# Měření rychlosti – upozornění na měření v Home Assistantu
+# Speed Checks – morning alerts for planned police speed checks
 
-Uložíš plán měření rychlosti (např. od Městské policie Kladno) a ráno v den měření ti přijde upozornění přes [Notify Hub](https://github.com/mareksloser/ha-notify-hub).
+Store the published plan of police speed checks (e.g. from the Kladno municipal police) and get a heads-up on your phone in the morning of every day a check is planned. Notifications are delivered through [Notify Hub](https://github.com/mareksloser/ha-notify-hub), so who gets them and on which device is decided there.
 
-- `speed_checks.add` – přidá seznam měření (duplicity se ignorují, záznamy starší než 7 dní se mažou)
-- `speed_checks.clear` – smaže vše
-- `speed_checks.send_today` – hned pošle dnešní upozornění (pro test)
-- `calendar.mereni_rychlosti` – plán v kalendáři HA
-- ranní upozornění v nastavený čas → `notify_hub.send` s tématem `mereni` a `tag: speed_checks`
+## Features
 
-## Instalace
+- **Add a plan** with one action: paste a JSON list (e.g. converted by an AI from a news article). Duplicates are ignored, so pasting the same list twice is safe.
+- **Morning notification** at a time you choose, listing every check planned for that day.
+- **Calendar entity** showing the whole plan in the Home Assistant calendar.
+- **Automatic cleanup**: entries older than 7 days are removed.
 
-HACS → *Custom repositories* → URL repa, kategorie *Integration* → restart. Pak *Nastavení → Zařízení a služby → Přidat integraci → Měření rychlosti* a zvol čas upozornění a téma.
+## Installation
 
-V panelu Notify Hub si založ téma `mereni` (kdo ho dostává, priorita). Dokud téma neexistuje, zprávy jdou jako *Obecné*.
+**HACS:** HACS → three dots → *Custom repositories* → URL of this repository, category *Integration* → install → restart Home Assistant.
 
-## Formát
+**Manual:** copy `custom_components/speed_checks` into `/config/custom_components/` and restart Home Assistant.
+
+Then go to *Settings → Devices & services → Add integration → Měření rychlosti* and set the notification time (default 06:30) and the Notify Hub topic (default `mereni`). Both can be changed later under *Configure*.
+
+Create the topic `mereni` in the Notify Hub panel to control who receives the alerts and with what priority. Until it exists, messages are delivered as the *General* topic.
+
+Requires Home Assistant 2025.6 or newer and Notify Hub.
+
+## Data format
 
 ```json
 [
@@ -23,32 +30,59 @@ V panelu Notify Hub si založ téma `mereni` (kdo ho dostává, priorita). Dokud
 ]
 ```
 
-`start`/`end` jsou nepovinné (bez času = celodenní událost v kalendáři).
+| Field | Required | |
+|---|---|---|
+| `date` | yes | `YYYY-MM-DD` |
+| `start` | no | `HH:MM`; without it the check is shown as an all-day event |
+| `end` | no | `HH:MM`; without it the event lasts 30 minutes |
+| `location` | yes | free text, shown as-is in the notification and calendar |
 
-### Prompt pro AI
+### Prompt for the AI
 
-> Převeď tento seznam měření rychlosti do JSON pole objektů `{"date": "YYYY-MM-DD", "start": "HH:MM" | null, "end": "HH:MM" | null, "location": "..."}`. Jeden objekt na každé měření, lokalitu zachovej doslova, čas uváděj s úvodní nulou a v uvozovkách. Když čas chybí, dej null. Vrať jen JSON.
+> Convert this list of speed checks into a JSON array of objects `{"date": "YYYY-MM-DD", "start": "HH:MM" | null, "end": "HH:MM" | null, "location": "..."}`. One object per check, keep the location text verbatim, write times with a leading zero and in quotes. If the time is missing, use null. Return only the JSON.
 
-### Vložení
+## Usage
 
-*Vývojářské nástroje → Akce → Měření rychlosti: Přidat měření* → do pole *Položky* vlož JSON od AI. Akce vrátí `{added, total}`.
+*Developer tools → Actions → Speed checks: Add* → paste the JSON from the AI into *Items*. The action returns `{added, total}`.
 
-Nebo v YAML:
+Or in YAML:
 
 ```yaml
 action: speed_checks.add
 data:
-  items: [ ...JSON od AI... ]
+  items:
+    - {date: "2026-12-01", start: "07:30", end: "08:15", location: "Vrapice, u odborného učiliště"}
 ```
 
-## Vývoj
+> Quote the times in YAML. Unquoted `7:30` is read by YAML 1.1 as the number 450; the integration converts it back, but quotes are safer.
+
+## Actions and entities
+
+| | |
+|---|---|
+| `speed_checks.add` | add a list of checks (response: `added`, `total`) |
+| `speed_checks.clear` | delete all stored checks |
+| `speed_checks.send_today` | send today's notification right now (for testing) |
+| `calendar.mereni_rychlosti` | the plan as a calendar |
+
+The morning notification calls `notify_hub.send` with the configured topic and `tag: speed_checks`, for example:
+
+```
+🚓 Dnes se měří rychlost (2×)
+čas neuveden – Italská, kruhový objezd × Unhošťská
+13:00–13:30 – Doberská, úsek Vítězná × Kořenského
+```
+
+> The notification text and UI are currently in Czech.
+
+## Development
 
 ```bash
-python3 -m pytest tests/test_logic.py            # logika, bez Home Assistantu
+python3 -m pytest tests/test_logic.py            # parsing and message logic, no Home Assistant needed
 pip install pytest-homeassistant-custom-component
-python3 -m pytest                                 # včetně integračních testů
+python3 -m pytest                                 # including integration tests against Home Assistant
 ```
 
-## Licence
+## License
 
 MIT
