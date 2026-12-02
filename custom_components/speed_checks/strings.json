@@ -1,0 +1,27 @@
+{
+  "config": {
+    "abort": {"single_instance_allowed": "Already configured."},
+    "step": {
+      "user": {
+        "title": "Speed checks",
+        "data": {"notify_time": "Morning notification time", "topic": "Notify Hub topic"}
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {"notify_time": "Morning notification time", "topic": "Notify Hub topic"}
+      }
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Add speed checks",
+      "description": "Stores a list of planned speed checks. Duplicates are ignored.",
+      "fields": {"items": {"name": "Items", "description": "List of {date, start, end, location}."}}
+    },
+    "clear": {"name": "Clear all", "description": "Deletes all stored speed checks."},
+    "send_today": {"name": "Send today's notification", "description": "Sends today's notification now (for testing)."}
+  }
+}

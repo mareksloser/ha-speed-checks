@@ -1,0 +1,27 @@
+{
+  "config": {
+    "abort": {"single_instance_allowed": "Integrace už je nastavená."},
+    "step": {
+      "user": {
+        "title": "Měření rychlosti",
+        "data": {"notify_time": "Čas ranního upozornění", "topic": "Téma v Notify Hubu"}
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {"notify_time": "Čas ranního upozornění", "topic": "Téma v Notify Hubu"}
+      }
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Přidat měření",
+      "description": "Uloží seznam měření (JSON/YAML seznam od AI). Duplicity se ignorují.",
+      "fields": {"items": {"name": "Položky", "description": "Seznam {date, start, end, location}."}}
+    },
+    "clear": {"name": "Smazat vše", "description": "Smaže všechna uložená měření."},
+    "send_today": {"name": "Poslat dnešní upozornění", "description": "Hned pošle upozornění na dnešní měření (pro test)."}
+  }
+}

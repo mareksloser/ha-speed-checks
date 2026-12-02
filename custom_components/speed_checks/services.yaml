@@ -1,0 +1,9 @@
+add:
+  fields:
+    items:
+      required: true
+      example: '[{"date": "2026-12-01", "start": "07:30", "end": "08:15", "location": "Vrapice, u odborného učiliště"}]'
+      selector:
+        object:
+clear:
+send_today:

@@ -1,0 +1,15 @@
+{
+  "domain": "speed_checks",
+  "name": "Měření rychlosti",
+  "codeowners": ["@mareksloser"],
+  "after_dependencies": ["notify_hub"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/mareksloser/ha-speed-checks",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/mareksloser/ha-speed-checks/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
